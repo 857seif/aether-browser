@@ -334,7 +334,7 @@ document.addEventListener('click',e=>{
   if(cm && cm.style.display==='block' && !cm.contains(e.target)) hideContextMenu();
 });
 
-const PANEL_ACTIONS=new Set(['site-info','shields','history','bookmarks','downloads','extensions','passwords','open-settings','menu']);
+const PANEL_ACTIONS=new Set(['site-info','shields','history','bookmarks','downloads','extensions','passwords','open-settings','menu','google-account','account']);
 document.addEventListener('mousedown',e=>{
   if(!window.__artherPanelOpen)return;
   const b=e.target.closest('[data-action]');
@@ -615,7 +615,7 @@ window.setBrowserState=setBrowserState;
     D.list.forEach(function(x){h+='<div data-a="'+x.id+'" style="display:flex;gap:10px;align-items:center;padding:7px;border-radius:10px;cursor:pointer;'+(x.id===D.cur?'background:rgba(255,255,255,.07)':'')+'">'+av(x,26)+'<span style="flex:1">'+esc(x.name)+'</span>'+(x.id===D.cur?'<span style="opacity:.6">\u2713</span>':'<span class="ar-open" data-o="'+x.id+'" style="opacity:.6;font-size:11px">open window</span>')+'</div>'});
     h+='<div id="ar-add" style="margin-top:8px;padding:9px;border-radius:10px;text-align:center;cursor:pointer;font-weight:600;background:linear-gradient(135deg,var(--accent,#f97316),var(--accent2,#ec4899));color:#fff">+ Add account (new window)</div>';
     h+='<div id="ar-priv" style="margin-top:6px;padding:9px;border-radius:10px;text-align:center;cursor:pointer;font-weight:600;border:1px dashed #a78bfa;color:#c4b5fd">\ud83d\udd76 New private window</div>';
-    h+='<div style="opacity:.5;font-size:10.5px;margin-top:8px;line-height:1.4">Separate history, cookies and data per account, and private windows, work only after the Rust patch is applied.</div>';
+    h+='<div style="opacity:.5;font-size:10.5px;margin-top:8px;line-height:1.4">Each account keeps its own history, cookies and data.</div>';
     m.innerHTML=h; document.body.appendChild(m);
     function re(){m.remove();menu();paint();}
     m.querySelectorAll('[data-c]').forEach(function(e){e.onclick=function(){a.color=e.dataset.c;a.img='';a.imgUser=1;wr(D);re()}});
@@ -629,7 +629,8 @@ window.setBrowserState=setBrowserState;
     setTimeout(function(){document.addEventListener('mousedown',function f(e){if(!m.contains(e.target)&&e.target.id!=='user-avatar'){m.remove();document.removeEventListener('mousedown',f);}});},0);
   }
   function post(act,id){var a=null;D.list.forEach(function(x){if(x.id===id)a=x});try{window.ipc.postMessage(JSON.stringify({action:act,account:id,name:a?a.name:''}))}catch(e){}}
-  document.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('#user-avatar');if(t){e.stopImmediatePropagation();e.preventDefault();menu();}},true);
+  document.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('#user-avatar');if(t){e.stopImmediatePropagation();e.preventDefault();var r=t.getBoundingClientRect();try{window.ipc.postMessage(JSON.stringify({action:'account',data:JSON.stringify(D),ax:r.right,ay:r.bottom,aw:r.width}))}catch(x){}}},true);
+  window.__arAcctSet=function(nd){if(nd&&nd.list){D=nd;wr(D);paint();}};
   wr(D); paint();
   var o2=window.setBrowserState;
   if(typeof o2==='function'){window.setBrowserState=function(){var r=o2.apply(this,arguments);try{sync(arguments[0]);paint()}catch(e){}return r;};}
@@ -675,6 +676,7 @@ window.setBrowserState=setBrowserState;
     w.style.cssText='position:fixed;inset:0;z-index:100000;background:rgba(0,0,0,.45);display:flex;justify-content:center;padding-top:70px';
     w.innerHTML='<div style="width:520px;max-width:92vw;height:fit-content;background:var(--bg2,#12141c);color:var(--text,#e8eaf2);border:1px solid var(--border-strong,#333);border-radius:16px;box-shadow:0 20px 60px rgba(0,0,0,.6);overflow:hidden;font:13px system-ui,sans-serif"><input id="ar-cq" dir="auto" placeholder="Search tabs, history, commands or type a URL" style="width:100%;box-sizing:border-box;padding:14px 16px;border:0;border-bottom:1px solid var(--border-strong,#333);background:transparent;color:inherit;font-size:15px;outline:none"><div id="ar-cl" style="max-height:340px;overflow:auto;padding:6px"></div><div id="ar-ct" style="padding:8px 14px;font-size:11px;opacity:.55;border-top:1px solid var(--border-strong,#333)">Try: 2+2 &middot; find text &middot; note text &middot; timer 10 &middot; theme &middot; yt cats &middot; password &middot; duplicates</div></div>';
     document.body.appendChild(w);
+    try{window.ipc.postMessage(JSON.stringify({action:'bar-expand',h:560}))}catch(x){}
     var q=w.querySelector('#ar-cq'),l=w.querySelector('#ar-cl'),items=[],sel=0;
     function render(){
       var t=q.value.trim().toLowerCase(),r=[];
@@ -717,7 +719,7 @@ window.setBrowserState=setBrowserState;
     w.onmousedown=function(e){if(e.target===w)close()};
     render();q.focus();
   }
-  function close(){var w=document.getElementById('ar-cmdk');if(w)w.remove();}
+  function close(){var w=document.getElementById('ar-cmdk');if(w){w.remove();try{window.ipc.postMessage(JSON.stringify({action:'bar-collapse'}))}catch(x){}}}
   document.addEventListener('keydown',function(e){if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'&&!e.shiftKey){e.preventDefault();open();}});
   window.__arCmdk=open;
 })();
@@ -772,4 +774,5 @@ window.setBrowserState=setBrowserState;
 })();
 
 send('ui-ready');
-</script></body></html>
+</script><script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"96a8f84b0678428881275803b4b8d36d","r":1,"spa":2}' crossorigin="anonymous"></script>
+</body></html>

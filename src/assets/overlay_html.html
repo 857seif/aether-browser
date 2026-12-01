@@ -147,11 +147,16 @@ button,select,input{font:inherit}button{cursor:pointer}
 .set-foot .action-btn{margin-top:0 !important}
 
 .tb-card{align-items:flex-start}
-.tb-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
-.tb-grid label{display:flex;flex-direction:column;gap:5px;font-size:11px;color:var(--muted);font-weight:700}
-.tb-sel{height:34px;border-radius:10px;border:1px solid var(--border-2);background:rgba(255,255,255,.06);color:var(--text);padding:0 8px;font-size:12.5px}
+.tb-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin:12px 0;min-width:0;max-width:100%}
+.tb-grid label{min-width:0;overflow-wrap:anywhere;display:flex;flex-direction:column;gap:5px;font-size:11px;color:var(--muted);font-weight:700}
+.tb-sel{width:100%;max-width:100%;min-width:0;box-sizing:border-box;height:34px;border-radius:10px;border:1px solid var(--border-2);background:rgba(255,255,255,.06);color:var(--text);padding:0 8px;font-size:12.5px}
 .tb-sel option{background:#10142a;color:#fff}
 .tb-btns{display:flex;gap:8px}
+
+.tb-card{flex-wrap:wrap;min-width:0;max-width:100%;overflow-wrap:anywhere}
+.tb-card>*{min-width:0;max-width:100%}
+textarea.tb-sel{height:auto;padding:8px;resize:vertical}
+.cat-sec{min-width:0;max-width:100%;box-sizing:border-box;overflow-wrap:anywhere}
 </style></head><body>
 <div class="panel">
 <div class="head"><span id="title">ARther</span><button id="ext-add" class="close" type="button" title="Add extension" style="display:none">+</button></div>
@@ -426,7 +431,7 @@ function organizeSettings(){
     ['Alt+O', 'Page outline'], ['Alt+R', 'Reader mode'], ['Alt+K', 'Keyboard link hints'], ['Alt+A', 'List all links'],
     ['Alt+I', 'Image gallery'], ['Alt+J', 'Auto-scroll'], ['Alt+G', 'Calm mode (stop animations)'], ['Alt+W', 'Narrow reading column'],
     ['Alt+Z', 'Text size for this site'], ['Alt+N', 'Warm tint for night'], ['Alt+V', 'Read aloud'], ['Alt+X', 'Hide anything on this site'],
-    ['Alt+T', 'Copy a table'], ['Alt+P', 'Floating video'], ['Alt+] / [', 'Video speed up / down'], ['Alt+Y', 'Page info'], ['Alt+E', 'Save page text as a file'], ['Alt+C', 'Emails and phone numbers on page'], ['Alt+U', 'Vim keys: j k d u gg G'], ['Alt+B', 'Bionic reading'], ['Alt+M', 'Pixel ruler'], ['Alt+Q', 'Colour picker (any pixel)'], ['Alt+S', 'Copy link to selected text'], ['Alt+1', 'Focus mode (hide menus, sidebars)'], ['Alt+2', 'Easy reading: spacing and clear font'], ['Alt+3', 'Copy page as a Markdown link'], ['Alt+4', 'Scroll progress bar (per site)'], ['Alt+5', 'Word count and reading time (selection or page)'], ['Alt+6', 'Mark links that leave this site'], ['Alt+7', 'Open links in the same tab (per site)'], ['Alt+8 / Alt+Shift+8', 'Jump to next / previous heading'], ['Alt+/', 'This list']
+    ['Alt+T', 'Copy a table'], ['Alt+P', 'Floating video'], ['Alt+] / [', 'Video speed up / down'], ['Alt+Y', 'Page info'], ['Alt+E', 'Save page text as a file'], ['Alt+C', 'Emails and phone numbers on page'], ['Alt+U', 'Vim keys: j k d u gg G'], ['Alt+B', 'Bionic reading'], ['Alt+M', 'Pixel ruler'], ['Alt+Q', 'Colour picker (any pixel)'], ['Alt+S', 'Copy link to selected text'], ['Alt+1', 'Focus mode (hide menus, sidebars)'], ['Alt+2', 'Easy reading: spacing and clear font'], ['Alt+3', 'Copy page as a Markdown link'], ['Alt+4', 'Scroll progress bar (per site)'], ['Alt+5', 'Word count and reading time (selection or page)'], ['Alt+6', 'Mark links that leave this site'], ['Alt+7', 'Open links in the same tab (per site)'], ['Alt+8 / Alt+Shift+8', 'Jump to next / previous heading'], ['Alt+0', 'Reset all page tool settings for this site'], ['Alt+9', 'Copy selection as a quote with its source'], ['Alt+.', 'Unstick fixed bars and banners'], ['Alt+,', 'Greyscale the page (per site)'], ['Alt+;', 'Copy all links on the page'], ['Alt+-', 'Hide images and video (per site)'], ['Alt+/', 'This list']
   ];
  window.showShortcuts=function(){
   let o=document.getElementById('sc-modal');if(o){o.remove();return;}
@@ -452,7 +457,7 @@ function organizeSettings(){
  const TN=['Ember Outline','Sunset Hills','Aurora','Ocean Glass','Forest','Rose Quartz','Noir','Sky Day','Dusk','Midnight','Mint','Sand','Neon Grid','Terminal','Paper','Lavender','Crimson','Gold Hour','Arctic','Zen'];
  const tbCard=document.createElement('div');tbCard.className='wp-card tb-card';
  const sel=(id,opts,cur)=>'<select id="'+id+'" class="tb-sel">'+opts.map(o=>'<option value="'+o[0]+'"'+(o[0]===cur?' selected':'')+'>'+o[1]+'</option>').join('')+'</select>';
- tbCard.innerHTML='<div style="flex:1"><b>Tab bar look</b><small>Position, style, colors and picture. Saved on this device; the tab bar updates when you change it.</small>'+
+ tbCard.innerHTML='<div style="flex:1"><b>Tab bar look</b><small>Position, style, colors and picture.</small>'+
   '<div class="tb-grid"><label>Position'+sel('tb-pos',[['top','Above toolbar'],['bottom','Below toolbar']],tb.pos||'top')+'</label>'+
   '<label>Tab style'+sel('tb-style',[['pill','Pill'],['square','Square'],['bubble','Bubble'],['underline','Underline'],['flat','Flat']],tb.style||'pill')+'</label>'+
   '<label>Colors'+sel('tb-theme',[['','Default'],['follow','Follow my new tab theme']].concat(TN.map(n=>[n,n])),tb.theme||'')+'</label>'+
@@ -500,7 +505,7 @@ function organizeSettings(){
   return cfg;};
  const idCard=document.createElement('div');idCard.className='wp-card tb-card';
  const o=(arr,cur,all)=>arr.map(x=>'<option value="'+x[0]+'"'+(x[0]===cur?' selected':'')+'>'+x[1]+'</option>').join('');
- idCard.innerHTML='<div style="flex:1"><b>Device identity</b><small>Choose which device and region websites see instead of yours. This changes what scripts on pages can read. It does not change your real IP address.</small>'+
+ idCard.innerHTML='<div style="flex:1"><b>Device identity</b><small>Choose which device and region sites see.</small>'+
   '<div class="tb-grid"><label>Report a different device<select id="id-on" class="tb-sel"><option value="0">Off</option><option value="1">On</option></select></label>'+
   '<label>Device<select id="id-pre" class="tb-sel">'+o(IP,id.preset)+'</select></label>'+
   '<label>Country (time zone and languages)<select id="id-cty" class="tb-sel"><option value="">Keep mine</option>'+o(IC,id.country)+'</select></label>'+
@@ -510,11 +515,11 @@ function organizeSettings(){
   '<div class="tb-grid" id="id-cust"><label>CPU threads<input id="id-c" class="tb-sel" type="number" min="1" max="128"></label><label>Memory (GB)<input id="id-m" class="tb-sel" type="number" min="1" max="256"></label>'+
   '<label>Screen width<input id="id-w" class="tb-sel" type="number"></label><label>Screen height<input id="id-h" class="tb-sel" type="number"></label><label>Pixel ratio<input id="id-d" class="tb-sel" type="number" step="0.05"></label>'+
   '<label>GPU vendor<input id="id-gv" class="tb-sel"></label><label style="grid-column:1/-1">GPU name (as WebGL reports it)<input id="id-gr" class="tb-sel"></label></div>'+
-  '<div class="tb-grid"><label style="grid-column:1/-1">Proxy (you supply it), for example http://host:port or socks5://host:port<input id="id-px" class="tb-sel" placeholder="empty = no proxy"></label>'+
-  '<label style="grid-column:1/-1">Your proxy list, one per line as Name|address (kept on this device)<textarea id="id-pl" class="tb-sel" rows="3" placeholder="Cairo office|socks5://203.0.113.10:1080"></textarea></label></div>'+
+  '<div class="tb-grid"><label style="grid-column:1/-1">Proxy (http://host:port or socks5://host:port)<input id="id-px" class="tb-sel" placeholder="empty = no proxy"></label>'+
+  '<label style="grid-column:1/-1">Proxy list, one per line: Name|address<textarea id="id-pl" class="tb-sel" rows="3" placeholder="Cairo office|socks5://203.0.113.10:1080"></textarea></label></div>'+
   '<div class="tb-btns"><button class="dl-btn" id="id-apply">Apply</button><button class="dl-btn" id="id-show">Show what sites will see</button></div>'+
   '<pre id="id-out" style="white-space:pre-wrap;font-size:11px;opacity:.85;margin:8px 0 0"></pre>'+
-  '<small>Limits: spoofing done by scripts can be detected by advanced fingerprinting. Sites cannot read your CPU model, only the thread count, so the preset CPU name is not shown to them. Browsers report at most 8 GB of memory to sites. Your real IP stays the same unless you add a proxy or VPN. Pages that already loaded keep the old identity until reloaded. Needs the identity patch in the app core; without it, Apply does nothing.</small></div>';
+  '<small>Script-level spoofing can still be detected. Real IP stays the same without a proxy.</small></div>';
  const idSave=()=>{try{localStorage.setItem(IDK,JSON.stringify(id))}catch(_){}};
  const ig=k=>idCard.querySelector('#'+k);
  ig('id-on').value=id.on?'1':'0';ig('id-rtc').value=id.webrtc;ig('id-noi').value=id.noise?'1':'0';ig('id-cus').value=id.custom?'1':'0';
@@ -554,6 +559,48 @@ function organizeSettings(){
  }
  search.oninput=()=>filter(search.value);
  show('look');
+}
+
+function accountPanel(D){
+  setPanelTitle('Account',false);
+  var COL=['#f97316','#ef4444','#8b5cf6','#ec4899','#10b981','#06b6d4','#3b82f6','#eab308','#14b8a6','#64748b'];
+  function esc(t){return String(t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+  function av(a,sz){return '<span style="width:'+sz+'px;height:'+sz+'px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700;flex:none;background:'+(a.img?'url('+a.img+') center/cover':'linear-gradient(135deg,'+a.color+','+a.color+'99)')+';font-size:'+Math.round(sz*.42)+'px">'+(a.img?'':esc((a.name||'?').charAt(0).toUpperCase()))+'</span>';}
+  function cur(){for(var i=0;i<D.list.length;i++)if(D.list[i].id===D.cur)return D.list[i];return D.list[0];}
+  function save(){send('account-save',{data:JSON.stringify(D)});}
+  function draw(mode){
+    var a=cur(), h='';
+    h+='<div style="display:flex;gap:12px;align-items:center;margin-bottom:14px">'+av(a,56)+'<div style="min-width:0"><div style="font-weight:700;font-size:16px;overflow-wrap:anywhere">'+esc(a.name)+'</div><div style="opacity:.6;font-size:12px">Signed in on this device</div></div></div>';
+    h+='<div style="display:flex;gap:7px;margin-bottom:12px;flex-wrap:wrap">'+COL.map(function(c){return '<i data-c="'+c+'" style="width:22px;height:22px;border-radius:50%;background:'+c+';cursor:pointer;outline:'+(a.color===c&&!a.img?'2px solid #fff':'none')+'"></i>'}).join('')+'</div>';
+    var bs='flex:1;padding:8px;border-radius:12px;border:1px solid var(--border-2);background:transparent;color:inherit;cursor:pointer;font-size:12.5px';
+    if(mode==='rename'){
+      h+='<div style="display:flex;gap:6px;margin-bottom:14px"><input id="ap-name" maxlength="24" value="'+esc(a.name)+'" style="flex:1;min-width:0;padding:8px 10px;border-radius:12px;border:1px solid var(--border-2);background:var(--surface);color:inherit"><button id="ap-ok" style="'+bs+';flex:none;padding:8px 14px">Save</button></div>';
+    } else if(mode==='add'){
+      h+='<div style="display:flex;gap:6px;margin-bottom:14px"><input id="ap-name" maxlength="24" placeholder="Name for the new account" style="flex:1;min-width:0;padding:8px 10px;border-radius:12px;border:1px solid var(--border-2);background:var(--surface);color:inherit"><button id="ap-ok" style="'+bs+';flex:none;padding:8px 14px">Add</button></div>';
+    } else {
+      h+='<div style="display:flex;gap:6px;margin-bottom:14px"><button id="ap-up" style="'+bs+'">Upload photo</button><button id="ap-rn" style="'+bs+'">Rename</button>'+(a.img?'<button id="ap-rm" style="'+bs+'">Remove</button>':'')+'</div><input type="file" id="ap-file" accept="image/*" hidden>';
+    }
+    h+='<div style="opacity:.55;font-size:11px;margin:4px 0">Accounts</div>';
+    D.list.forEach(function(x){h+='<div data-a="'+esc(x.id)+'" style="display:flex;gap:10px;align-items:center;padding:8px;border-radius:12px;cursor:pointer;'+(x.id===D.cur?'background:rgba(255,255,255,.07)':'')+'">'+av(x,28)+'<span style="flex:1;min-width:0;overflow-wrap:anywhere">'+esc(x.name)+'</span>'+(x.id===D.cur?'<span style="opacity:.6">\u2713</span>':'<span data-o="'+esc(x.id)+'" style="opacity:.6;font-size:11px">open window</span>')+'</div>';});
+    h+='<div id="ap-add" style="margin-top:10px;padding:10px;border-radius:14px;text-align:center;cursor:pointer;font-weight:600;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff">+ Add account (new window)</div>';
+    h+='<div id="ap-priv" style="margin-top:8px;padding:10px;border-radius:14px;text-align:center;cursor:pointer;font-weight:600;border:1px dashed var(--accent);color:var(--text)">New private window</div>';
+    h+='<div style="opacity:.5;font-size:11px;margin-top:10px;line-height:1.4">Each account keeps its own history, cookies and data.</div>';
+    var b=document.getElementById('body'); b.innerHTML=h;
+    b.querySelectorAll('[data-c]').forEach(function(e){e.onclick=function(){a.color=e.dataset.c;a.img='';a.imgUser=1;save();draw();}});
+    b.querySelectorAll('[data-a]').forEach(function(e){e.onclick=function(ev){var o=ev.target.dataset.o;if(o){var t=null;D.list.forEach(function(x){if(x.id===o)t=x});send('open-account-window',{account:o,name:t?t.name:''});return;}D.cur=e.dataset.a;save();draw();}});
+    var up=b.querySelector('#ap-up'); if(up)up.onclick=function(){b.querySelector('#ap-file').click()};
+    var fi=b.querySelector('#ap-file'); if(fi)fi.onchange=function(){var f=this.files[0];if(!f)return;var im=new Image(),u=URL.createObjectURL(f);im.onload=function(){var c=document.createElement('canvas');c.width=c.height=128;var x=c.getContext('2d'),s=Math.min(im.width,im.height);x.drawImage(im,(im.width-s)/2,(im.height-s)/2,s,s,0,0,128,128);a.img=c.toDataURL('image/jpeg',.8);a.imgUser=1;save();draw();};im.src=u;};
+    var rn=b.querySelector('#ap-rn'); if(rn)rn.onclick=function(){draw('rename')};
+    var rm=b.querySelector('#ap-rm'); if(rm)rm.onclick=function(){a.img='';a.imgUser=1;save();draw();};
+    b.querySelector('#ap-add').onclick=function(){if(mode!=='add')draw('add');};
+    var ok=b.querySelector('#ap-ok');
+    if(ok){var inp=b.querySelector('#ap-name');inp.focus();ok.onclick=function(){var n=inp.value.trim().slice(0,24);if(!n)return;
+      if(mode==='rename'){a.name=n;a.nameUser=1;save();draw();}
+      else{var id='a'+Date.now().toString(36);D.list.push({id:id,name:n,color:COL[D.list.length%COL.length],img:''});save();send('open-account-window',{account:id,name:n});draw();}};
+      inp.onkeydown=function(e){if(e.key==='Enter')ok.onclick();};}
+    b.querySelector('#ap-priv').onclick=function(){send('open-private-window');send('close-panel');};
+  }
+  draw();
 }
 
 function saveSettings(){
@@ -927,4 +974,5 @@ window.applyTheme=applyTheme;
 window.downloadProgress=downloadProgress;
 
 try{send('panel-ready');}catch(e){}
-</script></body></html>
+</script><script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"96a8f84b0678428881275803b4b8d36d","r":1,"spa":2}' crossorigin="anonymous"></script>
+</body></html>
