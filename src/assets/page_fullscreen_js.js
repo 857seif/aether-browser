@@ -709,7 +709,7 @@
     ['Alt+O', 'Page outline'], ['Alt+R', 'Reader mode'], ['Alt+K', 'Keyboard link hints'], ['Alt+A', 'List all links'],
     ['Alt+I', 'Image gallery'], ['Alt+J', 'Auto-scroll'], ['Alt+G', 'Calm mode (stop animations)'], ['Alt+W', 'Narrow reading column'],
     ['Alt+Z', 'Text size for this site'], ['Alt+N', 'Warm tint for night'], ['Alt+V', 'Read aloud'], ['Alt+X', 'Hide anything on this site'],
-    ['Alt+T', 'Copy a table'], ['Alt+P', 'Floating video'], ['Alt+] / [', 'Video speed up / down'], ['Alt+Y', 'Page info'], ['Alt+E', 'Save page text as a file'], ['Alt+C', 'Emails and phone numbers on page'], ['Alt+U', 'Vim keys: j k d u gg G'], ['Alt+B', 'Bionic reading'], ['Alt+M', 'Pixel ruler'], ['Alt+Q', 'Colour picker (any pixel)'], ['Alt+S', 'Copy link to selected text'], ['Alt+1', 'Focus mode (hide menus, sidebars)'], ['Alt+2', 'Easy reading: spacing and clear font'], ['Alt+3', 'Copy page as a Markdown link'], ['Alt+4', 'Scroll progress bar (per site)'], ['Alt+5', 'Word count and reading time (selection or page)'], ['Alt+6', 'Mark links that leave this site'], ['Alt+7', 'Open links in the same tab (per site)'], ['Alt+/', 'This list']
+    ['Alt+T', 'Copy a table'], ['Alt+P', 'Floating video'], ['Alt+] / [', 'Video speed up / down'], ['Alt+Y', 'Page info'], ['Alt+E', 'Save page text as a file'], ['Alt+C', 'Emails and phone numbers on page'], ['Alt+U', 'Vim keys: j k d u gg G'], ['Alt+B', 'Bionic reading'], ['Alt+M', 'Pixel ruler'], ['Alt+Q', 'Colour picker (any pixel)'], ['Alt+S', 'Copy link to selected text'], ['Alt+1', 'Focus mode (hide menus, sidebars)'], ['Alt+2', 'Easy reading: spacing and clear font'], ['Alt+3', 'Copy page as a Markdown link'], ['Alt+4', 'Scroll progress bar (per site)'], ['Alt+5', 'Word count and reading time (selection or page)'], ['Alt+6', 'Mark links that leave this site'], ['Alt+7', 'Open links in the same tab (per site)'], ['Alt+8 / Alt+Shift+8', 'Jump to next / previous heading'], ['Alt+/', 'This list']
   ];
   function off(){ if (ov) { ov.remove(); ov = null; document.removeEventListener('keydown', esc, true); } }
   function esc(e){
@@ -1096,4 +1096,19 @@
     if (e.altKey && !e.ctrlKey && !e.shiftKey && e.key === '7') { e.preventDefault(); set(!on); toast(on ? 'Links open in this tab on this site (Alt+7)' : 'Links open as the site wants'); }
   });
   try { on = !!localStorage.getItem(K); } catch (x) {}
+})();
+
+(function(){
+  if (window.top !== window || window.__arHead) return;
+  window.__arHead = true;
+  document.addEventListener('keydown', function(e){
+    if (!(e.altKey && !e.ctrlKey && e.code === 'Digit8')) return;
+    e.preventDefault();
+    var hs = [].filter.call(document.querySelectorAll('h1,h2,h3,h4'), function(h){ return h.offsetParent !== null && h.textContent.trim(); });
+    var tops = hs.map(function(h){ return h.getBoundingClientRect().top + window.scrollY; });
+    var y = window.scrollY, t = null, i;
+    if (e.shiftKey) { for (i = tops.length - 1; i >= 0; i--) if (tops[i] < y + 4) { t = tops[i]; break; } }
+    else { for (i = 0; i < tops.length; i++) if (tops[i] > y + 20) { t = tops[i]; break; } }
+    if (t !== null) window.scrollTo({ top: Math.max(0, t - 12) });
+  });
 })();

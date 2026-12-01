@@ -14,7 +14,7 @@ const PROCESS_QUERY_LIMITED_INFORMATION: DWORD = 0x00001000;
 const PROCESS_SET_QUOTA: DWORD = 0x00000100;
 const TARGET: &str = "ARther Browser";
 const DIVISOR: f64 = 90.0;
-const INTERVAL_MS: DWORD = 100;
+const INTERVAL_MS: DWORD = 3000;
 const MIN_TARGET_MB: f64 = 0.1;
 
 #[repr(C)]
