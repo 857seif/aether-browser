@@ -1417,6 +1417,7 @@ fn page_style_js(profile: &Profile) -> String {
 struct Browser {
     window: Window,
     toolbar: WebView,
+    chrome_extra: f64,
     overlay: Option<WebView>,
     overlay_hwnd: isize,
     overlay_open: bool,
@@ -1484,7 +1485,7 @@ impl Browser {
 
     fn toolbar_rect(&self) -> Rect {
         let s = logical(&self.window);
-        rect(0.0, 0.0, s.width, self.toolbar_height().min(s.height))
+        rect(0.0, 0.0, s.width, (self.toolbar_height() + self.chrome_extra).min(s.height))
     }
 
     fn content_rect(&self) -> Rect {
@@ -4113,6 +4114,19 @@ Memory Model: Process-per-site, V8 heap capping, Auto-tab hibernation<br><br>
             }
             "open-settings" | "settings" => self.toggle_panel("settings"),
             "menu" => self.toggle_panel("menu"),
+            "chrome-expand" => {
+                let h = v.get("h").and_then(|x| x.as_f64()).unwrap_or(0.0);
+                let room = (logical(&self.window).height - self.toolbar_height()).max(0.0);
+                self.chrome_extra = (h - self.toolbar_height()).clamp(0.0, room);
+                self.layout();
+                if let Some(first) = window_webviews(&self.window).first() {
+                    raise_webview(*first);
+                }
+            }
+            "chrome-collapse" => {
+                self.chrome_extra = 0.0;
+                self.layout();
+            }
             "close-panel" => self.hide_overlay(),
             "dismiss-panels" => {
                 if self.overlay_open {
@@ -5129,6 +5143,7 @@ fn main() {
     let mut browser = Browser {
         window,
         toolbar,
+        chrome_extra: 0.0,
         overlay: None,
         overlay_hwnd: 0,
         overlay_open: false,
