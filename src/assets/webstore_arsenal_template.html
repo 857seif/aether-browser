@@ -1,0 +1,44 @@
+(function(){
+  var host = location.hostname || '';
+  if (host.indexOf('chromewebstore.google.com') < 0 && host.indexOf('chrome.google.com') < 0) return;
+
+  function extensionId(){
+    var href = location.href || '';
+    var m = href.match(/\/detail\/[^/?#]+\/([a-p]{32})(?:\/|[?#]|$)/) ||
+            href.match(/\/detail\/([a-p]{32})(?:\/|[?#]|$)/);
+    return m ? m[1] : '';
+  }
+
+  function install(){
+    var id = extensionId();
+    if (!id) return;
+    var btn = document.getElementById('arsenal-add-btn');
+    if (!btn) {
+      btn = document.createElement('button');
+      btn.id = 'arsenal-add-btn';
+      btn.style.cssText = 'position:fixed;right:22px;bottom:22px;z-index:2147483000;padding:13px 24px;border:0;border-radius:999px;background:linear-gradient(120deg,@@ACCENT@@,@@ACCENT2@@);color:#fff;font:700 13px "Segoe UI",sans-serif;letter-spacing:.4px;cursor:pointer;box-shadow:0 14px 40px rgba(0,0,0,.45),inset 0 0 0 1px rgba(255,255,255,.2);transition:transform .2s,filter .2s';
+      btn.onmouseover = function(){ btn.style.transform = 'translateY(-2px)'; };
+      btn.onmouseout = function(){ btn.style.transform = ''; };
+      (document.body || document.documentElement).appendChild(btn);
+    }
+    if (btn.getAttribute('data-ext') !== id) {
+      btn.setAttribute('data-ext', id);
+      btn.textContent = 'Add to ARther';
+    }
+    btn.onclick = function(){
+      var target = extensionId();
+      if (!target) return;
+      btn.textContent = 'Adding to ARther...';
+      try {
+        if (window.ipc && window.ipc.postMessage) window.ipc.postMessage(JSON.stringify({action:'arsenal-install', id:target, query:location.search || ''}));
+        else btn.textContent = 'IPC unavailable - use the Extensions panel';
+      } catch (e) {
+        btn.textContent = 'Install error - use the Extensions panel';
+      }
+    };
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', install);
+  else install();
+  setInterval(install, 1500);
+})();
