@@ -19,7 +19,7 @@ Numbers measured in a preview of the interface layer (a headless run on Linux), 
 | What | Measured |
 |---|---|
 | New tab page, JavaScript heap per tab | 0.92 MB |
-| New tab page, elements in the page | 383 |
+| New tab page, elements in the page | 5MB |
 | New tab page, running animations at rest | 0 |
 | Built-in blocker, extra JavaScript heap per tab | about 2 MB |
 
