@@ -1,4 +1,3 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 use std::collections::HashMap;
@@ -5062,7 +5061,7 @@ fn main() {
             args.push_str(&format!(" --user-agent={}", profile.custom_user_agent));
         }
 
-        args.push_str(&identity_browser_args(profile));
+        args.push_str(&identity_browser_args(&profile));
 
         std::env::set_var("WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS", &args);
     }
