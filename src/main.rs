@@ -89,6 +89,7 @@ const PANEL_SIZES: &[(&str, f64, f64)] = &[
     ("history", 400.0, 560.0),
     ("bookmarks", 400.0, 560.0),
     ("settings", 440.0, 620.0),
+    ("account", 320.0, 580.0),
 ];
 
 fn panel_size(mode: &str) -> (f64, f64) {
@@ -110,6 +111,7 @@ fn panel_mode_for_action(action: &str) -> Option<&'static str> {
         "passwords" => Some("passwords"),
         "open-settings" | "settings" => Some("settings"),
         "menu" => Some("menu"),
+        "account" => Some("account"),
         _ => None,
     }
 }
@@ -1417,13 +1419,15 @@ fn page_style_js(profile: &Profile) -> String {
 struct Browser {
     window: Window,
     toolbar: WebView,
-    chrome_extra: f64,
     overlay: Option<WebView>,
     overlay_hwnd: isize,
     overlay_open: bool,
     overlay_mode: String,
 
     panel_anchors: HashMap<String, (f64, f64)>,
+    account_json: String,
+    chrome_extra: f64,
+    chrome_hwnd: isize,
 
     overlay_ready: bool,
     pending_panel: Option<String>,
@@ -2723,6 +2727,7 @@ impl Browser {
             "site-info" => self.show_site_info_panel(),
             "passwords" => self.show_passwords_panel(),
             "extensions" => self.show_extensions_panel(),
+            "account" => self.show_account_panel(),
             _ => {}
         }
     }
@@ -3277,6 +3282,19 @@ Memory Model: Process-per-site, V8 heap capping, Auto-tab hibernation<br><br>
                 let msg = serde_json::to_string("Not signed in yet — sign in on the page, then press Detect again.").unwrap_or_else(|_| "\"Not signed in\"".into());
                 let _ = self.toolbar.evaluate_script(&format!("window.showToast && window.showToast({msg})"));
             }
+        }
+    }
+
+    fn show_account_panel(&mut self) {
+        if !self.open_overlay("account") {
+            return;
+        }
+        if self.account_json.is_empty() {
+            return;
+        }
+        let lit = serde_json::to_string(&self.account_json).unwrap_or_default();
+        if let Some(v) = self.overlay.as_ref() {
+            let _ = v.evaluate_script(&format!("accountPanel(JSON.parse({lit}));"));
         }
     }
 
@@ -4114,18 +4132,33 @@ Memory Model: Process-per-site, V8 heap capping, Auto-tab hibernation<br><br>
             }
             "open-settings" | "settings" => self.toggle_panel("settings"),
             "menu" => self.toggle_panel("menu"),
-            "chrome-expand" => {
+            "bar-expand" => {
                 let h = v.get("h").and_then(|x| x.as_f64()).unwrap_or(0.0);
                 let room = (logical(&self.window).height - self.toolbar_height()).max(0.0);
                 self.chrome_extra = (h - self.toolbar_height()).clamp(0.0, room);
                 self.layout();
-                if let Some(first) = window_webviews(&self.window).first() {
-                    raise_webview(*first);
-                }
+                raise_webview(self.chrome_hwnd);
             }
-            "chrome-collapse" => {
+            "bar-collapse" => {
                 self.chrome_extra = 0.0;
                 self.layout();
+            }
+            "account" => {
+                if let Some(d) = v.get("data").and_then(|x| x.as_str()) {
+                    self.account_json = d.to_string();
+                }
+                self.toggle_panel("account");
+            }
+            "account-save" => {
+                if let Some(d) = v.get("data").and_then(|x| x.as_str()) {
+                    if serde_json::from_str::<serde_json::Value>(d).is_ok() {
+                        self.account_json = d.to_string();
+                        let lit = serde_json::to_string(d).unwrap_or_default();
+                        let _ = self.toolbar.evaluate_script(&format!(
+                            "window.__arAcctSet&&window.__arAcctSet(JSON.parse({lit}));"
+                        ));
+                    }
+                }
             }
             "close-panel" => self.hide_overlay(),
             "dismiss-panels" => {
@@ -5140,10 +5173,13 @@ fn main() {
 
     let download_dir = Arc::new(Mutex::new(PathBuf::from(&profile.download_dir)));
 
+    let chrome_hwnd = window_webviews(&window).last().copied().unwrap_or(0);
     let mut browser = Browser {
         window,
         toolbar,
+        account_json: String::new(),
         chrome_extra: 0.0,
+        chrome_hwnd,
         overlay: None,
         overlay_hwnd: 0,
         overlay_open: false,
