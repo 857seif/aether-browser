@@ -4,6 +4,10 @@
 
 ARther keeps its whole interface in plain HTML, CSS and JavaScript, runs the web through the system web view that ships with Windows, and spends your memory on pages instead of on itself.
 
+
+https://github.com/user-attachments/assets/eb06559b-6304-4615-b91a-3b2a807c64c9
+
+
 ## Why ARther
 
 - **Light by design.** One renderer process limit, a JavaScript heap cap of 192 MB, trimming of idle memory, and no timers running in the background while you do nothing.
